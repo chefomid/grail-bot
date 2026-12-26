@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "outDir": "dist",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "@grail-bot/core": ["packages/core/src/index.ts"],
+      "@grail-bot/orchestrator": ["packages/orchestrator/src/index.ts"],
+      "@grail-bot/vault": ["packages/vault/src/index.ts"],
+      "@grail-bot/worker": ["packages/worker/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "client"]
+}

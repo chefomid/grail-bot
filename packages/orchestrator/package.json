@@ -1,0 +1,12 @@
+{
+  "name": "@grail-bot/orchestrator",
+  "version": "0.1.0",
+  "private": true,  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@grail-bot/core": "0.1.0",
+    "@grail-bot/monitor": "0.1.0",
+    "undici": "^6.19.0"
+  }
+}

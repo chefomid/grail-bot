@@ -1,0 +1,26 @@
+{
+  "name": "grail-bot",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "packages/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build -w @grail-bot/core -w @grail-bot/vault -w @grail-bot/monitor -w @grail-bot/sites-mock -w @grail-bot/sites-shopify -w @grail-bot/sites-nike -w @grail-bot/orchestrator -w @grail-bot/worker",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "dev": "npm run dev -w grail-bot-client",
+    "dev:desktop": "concurrently -n client,packages,electron -c blue,green,magenta \"npm run dev -w grail-bot-client\" \"npm run build:packages\" \"npm run build:electron\"",
+    "start:electron": "electron ."
+  },
+  "main": "dist/main.js",
+  "devDependencies": {
+    "@types/node": "^20.5.7",
+    "concurrently": "^8.2.2",
+    "electron": "^28.0.0",
+    "typescript": "^5.2.2"
+  },
+  "dependencies": {
+    "electron-updater": "^6.1.1"
+  }
+}

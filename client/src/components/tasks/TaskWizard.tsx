@@ -1,0 +1,518 @@
+import { Fragment, useState } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
+import { 
+  XMarkIcon, 
+  ArrowLeftIcon, 
+  ArrowRightIcon,
+  CheckIcon,
+  InformationCircleIcon
+} from '@heroicons/react/24/outline';
+import { Formik, Form, Field, ErrorMessage } from 'formik';
+import * as Yup from 'yup';
+import { useAppContext } from '../../context/AppContext';
+
+interface TaskWizardProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onTaskCreated: (count: number) => void;
+}
+
+// Validation schemas for each step
+const productSchema = Yup.object().shape({
+  site: Yup.string().required('Site is required'),
+  productUrl: Yup.string().url('Must be a valid URL').required('Product URL is required'),
+  size: Yup.string().required('Size is required'),
+  quantity: Yup.number().min(1, 'Quantity must be at least 1').max(10, 'Quantity cannot exceed 10').required('Quantity is required'),
+});
+
+const accountSchema = Yup.object().shape({
+  profileId: Yup.string().required('Profile is required'),
+  proxyId: Yup.string(),
+});
+
+const advancedSchema = Yup.object().shape({
+  retryDelay: Yup.number().min(0, 'Delay must be at least 0ms').max(5000, 'Delay cannot exceed 5000ms'),
+  retryLimit: Yup.number().min(1, 'Retry limit must be at least 1').max(50, 'Retry limit cannot exceed 50'),
+  monitorDelay: Yup.number().min(500, 'Monitor delay must be at least 500ms'),
+  captchaTimeout: Yup.number().min(10, 'Captcha timeout must be at least 10 seconds'),
+});
+
+interface Profile {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email?: string;
+  [key: string]: any;
+}
+
+export default function TaskWizard({ isOpen, onClose, onTaskCreated }: TaskWizardProps) {
+  const { profiles, proxies, taskGroups, addTask } = useAppContext();
+  const [step, setStep] = useState(1);
+  const [initialValues, setInitialValues] = useState({
+    // Product details
+    site: 'shopify',
+    taskGroupId: '',
+    mode: 'MonitorThenCheckout',
+    productUrl: '',
+    size: '',
+    quantity: 1,
+    
+    // Account settings
+    profileId: '',
+    proxyId: '',
+    
+    // Advanced settings
+    retryDelay: 1000,
+    retryLimit: 5,
+    monitorDelay: 3000,
+    captchaTimeout: 60,
+    useProductMonitor: true,
+    useAutoSolver: true,
+  });
+  
+  // Available sites
+  const sites = [
+    { id: 'shopify', name: 'Shopify' },
+    { id: 'mock', name: 'Mock (dev)' },
+    { id: 'nike-snkrs', name: 'Nike SNKRS (stub)' },
+  ];
+  
+  // Common sizes
+  const commonSizes = [
+    'US 7', 'US 7.5', 'US 8', 'US 8.5', 'US 9', 'US 9.5', 
+    'US 10', 'US 10.5', 'US 11', 'US 11.5', 'US 12', 'US 13'
+  ];
+  
+  // Handle form submission
+  const handleSubmit = async (values: any) => {
+    try {
+      const groupId = values.taskGroupId || taskGroups[0]?.id;
+      await addTask({
+        name: values.productUrl?.split('/').pop() || values.site,
+        site: values.site,
+        siteModuleId: values.site === 'mock' ? 'mock' : values.site === 'nike-snkrs' ? 'nike-snkrs' : 'shopify',
+        taskGroupId: groupId,
+        mode: values.mode,
+        productUrl: values.productUrl,
+        sku: '',
+        size: values.size,
+        quantity: values.quantity,
+        profile: values.profileId,
+        proxyGroupId: values.proxyId || undefined,
+      });
+      onTaskCreated(1);
+      onClose();
+      setStep(1);
+    } catch (error) {
+      console.error('Error creating task:', error);
+    }
+  };
+  
+  // Move to the next step
+  const nextStep = () => {
+    setStep(step + 1);
+  };
+  
+  // Move to the previous step
+  const prevStep = () => {
+    setStep(step - 1);
+  };
+  
+  // Render the current step content
+  const renderStepContent = (values: any, errors: any, touched: any) => {
+    switch (step) {
+      case 1:
+        return (
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="taskGroupId" className="form-label">Task group</label>
+              <Field as="select" id="taskGroupId" name="taskGroupId" className="form-input">
+                <option value="">Default group</option>
+                {taskGroups.map((g) => (
+                  <option key={g.id} value={g.id}>{g.name}</option>
+                ))}
+              </Field>
+            </div>
+            <div>
+              <label htmlFor="site" className="form-label">Site</label>
+              <Field as="select" id="site" name="site" className="form-input">
+                {sites.map((site) => (
+                  <option key={site.id} value={site.id}>{site.name}</option>
+                ))}
+              </Field>
+              <ErrorMessage name="site" component="div" className="form-error" />
+            </div>
+            
+            <div>
+              <label htmlFor="productUrl" className="form-label">Product URL or SKU</label>
+              <Field 
+                type="text" 
+                id="productUrl" 
+                name="productUrl" 
+                placeholder="https://www.example.com/product/SKU-12345"
+                className="form-input"
+              />
+              <ErrorMessage name="productUrl" component="div" className="form-error" />
+            </div>
+            
+            <div>
+              <label htmlFor="size" className="form-label">Size</label>
+              <Field as="select" id="size" name="size" className="form-input">
+                <option value="">Select Size</option>
+                {commonSizes.map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
+                <option value="random">Random Available Size</option>
+              </Field>
+              <ErrorMessage name="size" component="div" className="form-error" />
+            </div>
+            
+            <div>
+              <label htmlFor="quantity" className="form-label">Quantity</label>
+              <Field 
+                type="number" 
+                id="quantity" 
+                name="quantity" 
+                min="1"
+                max="10"
+                className="form-input w-24"
+              />
+              <ErrorMessage name="quantity" component="div" className="form-error" />
+            </div>
+          </div>
+        );
+      
+      case 2:
+        return (
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="profileId" className="form-label">Profile</label>
+              <Field as="select" id="profileId" name="profileId" className="form-input">
+                <option value="">Select Profile</option>
+                {profiles && profiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>
+                    {profile.name} - {profile.shippingInfo?.firstName || ''} {profile.shippingInfo?.lastName || ''}
+                  </option>
+                ))}
+              </Field>
+              <ErrorMessage name="profileId" component="div" className="form-error" />
+            </div>
+            
+            <div>
+              <label htmlFor="proxyId" className="form-label">Proxy Group (Optional)</label>
+              <Field as="select" id="proxyId" name="proxyId" className="form-input">
+                <option value="">No Proxy</option>
+                {proxies && proxies.map((proxy) => (
+                  <option key={proxy.id} value={proxy.id}>{proxy.name}</option>
+                ))}
+              </Field>
+              <ErrorMessage name="proxyId" component="div" className="form-error" />
+            </div>
+            
+            <div className="p-4 glass rounded-xl flex items-start">
+              <InformationCircleIcon className="h-5 w-5 text-primary mr-2 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-muted-foreground">
+                Using proxies is recommended to avoid IP bans and increase your chances of success.
+                For high-demand releases, we recommend using residential proxies.
+              </p>
+            </div>
+          </div>
+        );
+      
+      case 3:
+        return (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-foreground font-medium">Product Monitor</h3>
+                <p className="text-muted-foreground text-sm">
+                  Automatically monitor for restocks
+                </p>
+              </div>
+              <Field 
+                type="checkbox" 
+                id="useProductMonitor" 
+                name="useProductMonitor"
+                className="form-checkbox"
+              />
+            </div>
+            
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-foreground font-medium">Auto CAPTCHA Solver</h3>
+                <p className="text-muted-foreground text-sm">
+                  Use configured CAPTCHA solver service
+                </p>
+              </div>
+              <Field 
+                type="checkbox" 
+                id="useAutoSolver" 
+                name="useAutoSolver"
+                className="form-checkbox"
+              />
+            </div>
+            
+            <div>
+              <label htmlFor="monitorDelay" className="form-label">Monitor Delay (ms)</label>
+              <Field 
+                type="number" 
+                id="monitorDelay" 
+                name="monitorDelay" 
+                min="500"
+                className="form-input w-24"
+              />
+              <ErrorMessage name="monitorDelay" component="div" className="form-error" />
+            </div>
+            
+            <div>
+              <label htmlFor="retryDelay" className="form-label">Retry Delay (ms)</label>
+              <Field 
+                type="number" 
+                id="retryDelay" 
+                name="retryDelay" 
+                min="0"
+                max="5000"
+                className="form-input w-24"
+              />
+              <ErrorMessage name="retryDelay" component="div" className="form-error" />
+            </div>
+            
+            <div>
+              <label htmlFor="retryLimit" className="form-label">Retry Limit</label>
+              <Field 
+                type="number" 
+                id="retryLimit" 
+                name="retryLimit" 
+                min="1"
+                max="50"
+                className="form-input w-24"
+              />
+              <ErrorMessage name="retryLimit" component="div" className="form-error" />
+            </div>
+            
+            <div>
+              <label htmlFor="captchaTimeout" className="form-label">CAPTCHA Timeout (seconds)</label>
+              <Field 
+                type="number" 
+                id="captchaTimeout" 
+                name="captchaTimeout" 
+                min="10"
+                className="form-input w-24"
+              />
+              <ErrorMessage name="captchaTimeout" component="div" className="form-error" />
+            </div>
+          </div>
+        );
+        
+      case 4:
+        // Review screen
+        return (
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-foreground font-medium mb-2">Product Details</h3>
+              <div className="card space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Site:</span>
+                  <span className="text-foreground font-medium">
+                    {sites.find(s => s.id === values.site)?.name || values.site}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Product:</span>
+                  <span className="text-foreground font-medium truncate max-w-xs">
+                    {values.productUrl}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Size:</span>
+                  <span className="text-foreground font-medium">{values.size}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Quantity:</span>
+                  <span className="text-foreground font-medium">{values.quantity}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-foreground font-medium mb-2">Account Settings</h3>
+              <div className="card space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Profile:</span>
+                  <span className="text-foreground font-medium">
+                    {profiles.find(p => p.id === values.profileId)?.name || 'None'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Proxy Group:</span>
+                  <span className="text-foreground font-medium">
+                    {proxies.find(p => p.id === values.proxyId)?.name || 'None'}
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-foreground font-medium mb-2">Advanced Settings</h3>
+              <div className="card space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Product Monitor:</span>
+                  <span className="text-foreground font-medium">
+                    {values.useProductMonitor ? 'Enabled' : 'Disabled'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Auto CAPTCHA Solver:</span>
+                  <span className="text-foreground font-medium">
+                    {values.useAutoSolver ? 'Enabled' : 'Disabled'}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Monitor Delay:</span>
+                  <span className="text-foreground font-medium">{values.monitorDelay} ms</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Retry Delay:</span>
+                  <span className="text-foreground font-medium">{values.retryDelay} ms</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Retry Limit:</span>
+                  <span className="text-foreground font-medium">{values.retryLimit}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      
+      default:
+        return null;
+    }
+  };
+  
+  // Get the validation schema for the current step
+  const getValidationSchema = () => {
+    switch (step) {
+      case 1:
+        return productSchema;
+      case 2:
+        return accountSchema;
+      case 3:
+        return advancedSchema;
+      default:
+        return null;
+    }
+  };
+  
+  return (
+    <Transition appear show={isOpen} as={Fragment}>
+      <Dialog as="div" className="relative z-10" onClose={onClose}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 dialog-backdrop" />
+        </Transition.Child>
+
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex min-h-full items-center justify-center p-4">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="w-full max-w-md transform glass-elevated p-6 transition-all">
+                <div className="flex items-center justify-between mb-4">
+                  <Dialog.Title className="text-lg font-medium text-foreground">
+                    {step === 1 && 'Product Details'}
+                    {step === 2 && 'Account Settings'}
+                    {step === 3 && 'Advanced Settings'}
+                    {step === 4 && 'Review Task'}
+                  </Dialog.Title>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  >
+                    <XMarkIcon className="h-5 w-5" />
+                  </button>
+                </div>
+                
+                {/* Step indicator */}
+                <div className="flex mb-6">
+                  {[1, 2, 3, 4].map((s) => (
+                    <div key={s} className="flex-1 flex items-center">
+                      <div
+                        className={`h-2 flex-grow ${
+                          s < step ? 'bg-primary' : s === step ? 'bg-primary opacity-50' : 'bg-secondary'
+                        } ${s === 1 ? 'rounded-l' : ''} ${s === 4 ? 'rounded-r' : ''}`}
+                      ></div>
+                    </div>
+                  ))}
+                </div>
+                
+                <Formik
+                  initialValues={initialValues}
+                  validationSchema={getValidationSchema()}
+                  onSubmit={handleSubmit}
+                  validateOnChange={false}
+                  validateOnBlur={true}
+                >
+                  {({ values, errors, touched, isValid, submitForm }) => (
+                    <Form className="space-y-6">
+                      {renderStepContent(values, errors, touched)}
+                      
+                      <div className="flex justify-between pt-4 border-t border-[rgba(255,255,255,0.08)]">
+                        {step > 1 ? (
+                          <button
+                            type="button"
+                            onClick={prevStep}
+                            className="btn-secondary"
+                          >
+                            <ArrowLeftIcon className="h-4 w-4 mr-2" />
+                            Back
+                          </button>
+                        ) : (
+                          <div></div>
+                        )}
+                        
+                        {step < 4 ? (
+                          <button
+                            type="button"
+                            onClick={nextStep}
+                            className="btn-primary"
+                            disabled={!isValid}
+                          >
+                            Next
+                            <ArrowRightIcon className="h-4 w-4 ml-2" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={submitForm}
+                            className="btn-primary"
+                          >
+                            <CheckIcon className="h-4 w-4 mr-2" />
+                            Create Task
+                          </button>
+                        )}
+                      </div>
+                    </Form>
+                  )}
+                </Formik>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </div>
+      </Dialog>
+    </Transition>
+  );
+}

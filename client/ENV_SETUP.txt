@@ -1,0 +1,20 @@
+See the full beginner guide in the project root:
+
+  SETUP.md
+
+Quick summary
+-------------
+
+WITHOUT client/.env:
+  Demo mode — open http://localhost:3000 and sign in with ANY email and password.
+
+WITH client/.env (optional cloud sync):
+  Create a file named ".env" in THIS folder (client/) containing:
+
+  VITE_SUPABASE_URL=https://your-project-id.supabase.co
+  VITE_SUPABASE_KEY=your-anon-public-key
+
+  Then restart: npm run dev (from the repo root).
+
+Shopify / desktop worker env vars are documented in SETUP.md section 6.3
+(GRAIL_SHOPIFY_STORE_URL, etc. — set in PowerShell before starting Electron).

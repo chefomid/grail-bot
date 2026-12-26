@@ -1,0 +1,16 @@
+{
+  "name": "@grail-bot/worker",
+  "version": "0.1.0",
+  "private": true,  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": { "grail-worker": "./dist/cli.js" },
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@grail-bot/core": "0.1.0",
+    "@grail-bot/orchestrator": "0.1.0",
+    "@grail-bot/sites-mock": "0.1.0",
+    "@grail-bot/sites-shopify": "0.1.0",
+    "@grail-bot/sites-nike": "0.1.0",
+    "@grail-bot/vault": "0.1.0"
+  }
+}
