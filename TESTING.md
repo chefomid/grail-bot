@@ -26,13 +26,16 @@ npm run typecheck -w grail-bot-client
 
 ## What runs in CI
 
-GitHub Actions workflow [`.github/workflows/test.yml`](.github/workflows/test.yml) on every push/PR to `master` or `main`:
+On every push/PR to `master` or `main`:
 
-1. `npm ci`
-2. `npm run build:packages`
-3. `npm test`
+| Workflow | What it does |
+|----------|----------------|
+| [**Test**](.github/workflows/test.yml) | `npm ci` → `build:packages` → `npm test` |
+| [**Security Checks**](.github/workflows/security.yml) | Trivy scan (informational) → `npm run build` → `npm test` |
 
-No secrets, no browser install, no network stores.
+No secrets, no browser install, no live Shopify.
+
+**Scorecard** (OpenSSF) is **manual-only** from the Actions tab — the legacy Docker image often fails on GitHub’s shared runners (`gcr.io` billing). You do not need it for normal development.
 
 ## Test tiers
 
