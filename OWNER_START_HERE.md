@@ -28,7 +28,7 @@ I am the business owner of Grail Bot. I have no coding experience.
 After demo mode works, ask the agent:
 
 ```
-Walk me through SETUP.md Path B (Electron + Shopify) when I am ready. One step at a time.
+When I am ready for the full desktop app, walk me through SETUP.md Path B: set optional Shopify env vars, then run npm run dev:all — one step at a time.
 ```
 
 ---

@@ -20,8 +20,19 @@
     "build:pkg:worker": "npm run build -w @grail-bot/worker",
     "build:packages": "run-s build:pkg:core build:pkg:vault build:pkg:monitor build:pkg:sites-mock build:pkg:sites-shopify build:pkg:sites-nike build:pkg:orchestrator build:pkg:worker",
     "dev": "npm run dev -w grail-bot-client",
-    "dev:desktop": "concurrently -n client,packages,electron -c blue,green,magenta \"npm run dev -w grail-bot-client\" \"npm run build:packages\" \"npm run build:electron\"",
-    "start:electron": "electron .",
+    "dev:all": "run-s build:packages build:electron && concurrently -k -n web,worker,electron,desktop \"npm run dev -w grail-bot-client\" \"npm run watch:packages\" \"npm run build:electron -- --watch\" \"npm run dev:electron\"",
+    "dev:desktop": "npm run dev:all",
+    "dev:electron": "wait-on http://localhost:3000 && cross-env NODE_ENV=development electron .",
+    "watch:pkg:core": "tsc -p packages/core/tsconfig.json --watch",
+    "watch:pkg:vault": "tsc -p packages/vault/tsconfig.json --watch",
+    "watch:pkg:monitor": "tsc -p packages/monitor/tsconfig.json --watch",
+    "watch:pkg:sites-mock": "tsc -p packages/sites-mock/tsconfig.json --watch",
+    "watch:pkg:sites-shopify": "tsc -p packages/sites-shopify/tsconfig.json --watch",
+    "watch:pkg:sites-nike": "tsc -p packages/sites-nike/tsconfig.json --watch",
+    "watch:pkg:orchestrator": "tsc -p packages/orchestrator/tsconfig.json --watch",
+    "watch:pkg:worker": "tsc -p packages/worker/tsconfig.json --watch",
+    "watch:packages": "run-p watch:pkg:core watch:pkg:vault watch:pkg:monitor watch:pkg:sites-mock watch:pkg:sites-shopify watch:pkg:sites-nike watch:pkg:orchestrator watch:pkg:worker",
+    "start:electron": "cross-env NODE_ENV=development electron .",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -33,7 +44,9 @@
     "happy-dom": "^12.1.2",
     "typescript": "^5.2.2",
     "vitest": "^0.34.6",
-    "npm-run-all2": "^6.2.6"
+    "npm-run-all2": "^6.2.6",
+    "cross-env": "^7.0.3",
+    "wait-on": "^7.2.0"
   },
   "dependencies": {
     "electron-updater": "^6.1.1"

@@ -243,52 +243,45 @@ These `$env:...` lines must be run **again** if you close that terminal (they ar
 
 ---
 
-## 7. Path B — Build worker + run Electron
+## 7. Path B — Desktop app (one command)
 
-You need **two terminals** at the project root.
+### Single terminal — run everything
 
-### Terminal 1 — Web UI (same as demo)
+From the project root (use your real folder path):
 
 ```powershell
 cd "C:\Users\YourName\OneDrive\Desktop\AXIOM\Grail Bot"
-npm run dev
 ```
 
-(Use your real path instead of the example.)
+Optional — Shopify env vars in **this same terminal** before starting (see [6.3](#63-tell-the-worker-your-store-urls-environment-variables)):
 
-Keep it running. Confirm **http://localhost:3000** loads in a normal browser tab if you want.
+```powershell
+$env:GRAIL_SHOPIFY_STORE_URL="https://your-store-name.myshopify.com"
+$env:GRAIL_TEST_PRODUCT_URL="https://your-store-name.myshopify.com/products/your-handle"
+```
 
-### Terminal 2 — Desktop shell + worker
+Start **UI + worker rebuild/watch + Electron**:
 
-1. **Terminal → New Terminal** in Cursor (or split terminal).
-2. Go to project root:
+```powershell
+npm run dev:all
+```
 
-   ```powershell
-   cd "C:\Users\YourName\OneDrive\Desktop\AXIOM\Grail Bot"
-   ```
+This will:
 
-3. Rebuild packages if you changed code since last time:
+1. Build worker packages and Electron once (`build:packages`, `build:electron`).
+2. Start the web UI at **http://localhost:3000** (Vite).
+3. Watch-compile all `packages/*` and `electron/` when you save code.
+4. Open the **Grail Bot desktop window** when the UI is ready (full worker + vault).
 
-   ```powershell
-   npm run build:packages
-   ```
+Leave this terminal running while you work. Stop with **Ctrl + C**.
 
-4. Compile Electron main process:
+`npm run dev` is **browser-only** (no Electron). `npm run dev:all` is the full stack.
 
-   ```powershell
-   npm run build:electron
-   ```
+### Manual two-terminal flow (optional)
 
-5. Set Shopify env vars again (see [6.3](#63-tell-the-worker-your-store-urls-environment-variables)) in **this** terminal.
+If `dev:all` is too heavy on a slow PC: Terminal 1 → `npm run dev`. Terminal 2 → `npm run build:packages`, `npm run build:electron`, then `npm run start:electron` (with `$env:NODE_ENV="development"` or use `start:electron` after setting env).
 
-6. Start Electron in development mode:
-
-   ```powershell
-   $env:NODE_ENV="development"
-   npm run start:electron
-   ```
-
-A **Grail Bot** desktop window should open. It loads the same UI from `http://localhost:3000` but with `window.api` enabled (worker + vault).
+A **Grail Bot** desktop window loads the UI from `http://localhost:3000` with `window.api` enabled (worker + vault).
 
 **If you see “Worker not loaded”** in the UI or devtools console → run `npm run build:packages` again, then restart Electron.
 
@@ -437,6 +430,7 @@ npm install
 npm run build:packages
 npm test
 npm run dev
+npm run dev:all
 npm run build:electron
 $env:NODE_ENV="development"
 $env:GRAIL_SHOPIFY_STORE_URL="https://your-store.myshopify.com"

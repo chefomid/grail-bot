@@ -62,8 +62,11 @@ cd ..
 3. Run in development mode:
 
 ```bash
-npm run dev
+npm run dev          # browser UI only (demo / Supabase)
+npm run dev:all      # UI + worker watch + Electron desktop (full stack)
 ```
+
+See [SETUP.md](SETUP.md) and [TESTING.md](TESTING.md).
 
 ## Deployment
 
