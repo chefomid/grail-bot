@@ -7,9 +7,18 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build:packages && npm run build -w grail-bot-client && npm run build:electron",
-    "build:packages": "npm run build -w @grail-bot/core -w @grail-bot/vault -w @grail-bot/monitor -w @grail-bot/sites-mock -w @grail-bot/sites-shopify -w @grail-bot/sites-nike -w @grail-bot/orchestrator -w @grail-bot/worker",
+    "build": "run-s build:packages build:client build:electron",
+    "build:client": "npm run build -w grail-bot-client",
     "build:electron": "tsc -p electron/tsconfig.json",
+    "build:pkg:core": "npm run build -w @grail-bot/core",
+    "build:pkg:vault": "npm run build -w @grail-bot/vault",
+    "build:pkg:monitor": "npm run build -w @grail-bot/monitor",
+    "build:pkg:sites-mock": "npm run build -w @grail-bot/sites-mock",
+    "build:pkg:sites-shopify": "npm run build -w @grail-bot/sites-shopify",
+    "build:pkg:sites-nike": "npm run build -w @grail-bot/sites-nike",
+    "build:pkg:orchestrator": "npm run build -w @grail-bot/orchestrator",
+    "build:pkg:worker": "npm run build -w @grail-bot/worker",
+    "build:packages": "run-s build:pkg:core build:pkg:vault build:pkg:monitor build:pkg:sites-mock build:pkg:sites-shopify build:pkg:sites-nike build:pkg:orchestrator build:pkg:worker",
     "dev": "npm run dev -w grail-bot-client",
     "dev:desktop": "concurrently -n client,packages,electron -c blue,green,magenta \"npm run dev -w grail-bot-client\" \"npm run build:packages\" \"npm run build:electron\"",
     "start:electron": "electron .",
@@ -23,7 +32,8 @@
     "electron": "^28.0.0",
     "happy-dom": "^12.1.2",
     "typescript": "^5.2.2",
-    "vitest": "^0.34.6"
+    "vitest": "^0.34.6",
+    "npm-run-all2": "^6.2.6"
   },
   "dependencies": {
     "electron-updater": "^6.1.1"
