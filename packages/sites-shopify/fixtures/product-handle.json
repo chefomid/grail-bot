@@ -1,0 +1,7 @@
+{
+  "title": "Test Sneaker",
+  "variants": [
+    { "available": false, "title": "US 9" },
+    { "available": true, "title": "US 10" }
+  ]
+}

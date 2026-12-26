@@ -164,7 +164,7 @@ flowchart LR
 1. End-to-end **test order** on Shopify development store using Bogus/test payment gateway—no production card data.
 2. Success path emits `checkout-success` and activity log entry; failure emits coded `checkout-failure`.
 3. PAN/CVV never appear in Supabase rows or renderer Network tab after save (inspect metadata only).
-4. At least one automated smoke script or documented manual test checklist in repo.
+4. ~~At least one automated smoke script or documented manual test checklist in repo.~~ **Done:** CI [`.github/workflows/test.yml`](.github/workflows/test.yml) + [TESTING.md](TESTING.md); manual Shopify steps in [SETUP.md](SETUP.md).
 
 **Risks**
 

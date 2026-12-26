@@ -112,6 +112,14 @@ npm run build:packages
 
 You should see several lines ending with `@grail-bot/worker` and no TypeScript errors.
 
+Optional — run **free automated tests** (no Shopify, no cost):
+
+```powershell
+npm test
+```
+
+See [TESTING.md](TESTING.md) for what this covers.
+
 ---
 
 ## 5. Path A — Run demo mode in the browser
@@ -427,6 +435,7 @@ There is **no** committed `.env` in git — you create these locally.
 ```powershell
 npm install
 npm run build:packages
+npm test
 npm run dev
 npm run build:electron
 $env:NODE_ENV="development"

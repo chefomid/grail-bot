@@ -9,6 +9,9 @@ A powerful cross-platform automation tool for monitoring and purchasing limited-
 - **[ARCHITECTURE.md](ARCHITECTURE.md)** — control plane vs execution plane, domain model, site modules (Shopify first, Nike/SNKRS later), IPC, security, and database outline.
 - **[MILESTONES.md](MILESTONES.md)** — phased path from the current UI shell to frontier-style monitors, checkout workers, and beyond.
 - **[SETUP.md](SETUP.md)** — env vars, Supabase migration, Playwright, and desktop worker smoke path (Phase 4).
+- **[TESTING.md](TESTING.md)** — free automated tests (`npm test`); what stays manual (Shopify dev store).
+
+![Test](https://github.com/chefomid/grail-bot/actions/workflows/test.yml/badge.svg)
 
 ### For non-technical collaborators
 

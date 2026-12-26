@@ -133,9 +133,12 @@ From repo root on Windows (PowerShell):
 
 ```powershell
 npm run build:packages
+npm test
 npm run build:electron
 npm run typecheck -w grail-bot-client
 ```
+
+See [TESTING.md](TESTING.md) for what automated tests cover (no paid APIs / no Playwright in CI).
 
 After client UI changes:
 

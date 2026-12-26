@@ -13,7 +13,9 @@ export const mockSiteModule: SiteModule = {
   supportedMonitorInputTypes: ['url', 'keyword'],
   async checkStock(ctx: ModuleContext, input: MonitorInput) {
     ctx.log('info', `Mock monitor check: ${input.payload}`);
-    const inStock = Math.random() > 0.85;
+    const forced = process.env.GRAIL_MOCK_IN_STOCK;
+    const inStock =
+      forced === '1' ? true : forced === '0' ? false : Math.random() > 0.85;
     return {
       inStock,
       sizes: inStock ? ['US 10'] : [],
