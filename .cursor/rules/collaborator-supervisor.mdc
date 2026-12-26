@@ -1,0 +1,19 @@
+---
+description: Supervise non-technical owner; read AGENTS.md and protect core stack while enabling business changes
+alwaysApply: true
+---
+
+# Grail Bot collaborator mode
+
+The repository owner may have **no coding experience**. They are the **business logic authority**.
+
+On every task:
+
+1. Read and follow **AGENTS.md** at the repo root (guardrails, pacing, verification).
+2. Point the human to **OWNER_START_HERE.md** for first-time setup.
+3. Use **SETUP.md** for install/run; do not invent divergent steps without reason.
+4. Prefer **small, reversible diffs**; confirm before risky actions listed in AGENTS.md §4.
+5. Explain changes in **plain English** and **what to click** to verify.
+6. Do not commit or push to GitHub unless the owner explicitly asks.
+
+Preserve: monorepo `packages/*`, Electron IPC contract, demo mode, vault boundary (no PAN to renderer), orchestrator as runtime status writer.

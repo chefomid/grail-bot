@@ -10,6 +10,11 @@ A powerful cross-platform automation tool for monitoring and purchasing limited-
 - **[MILESTONES.md](MILESTONES.md)** — phased path from the current UI shell to frontier-style monitors, checkout workers, and beyond.
 - **[SETUP.md](SETUP.md)** — env vars, Supabase migration, Playwright, and desktop worker smoke path (Phase 4).
 
+### For non-technical collaborators
+
+- **[OWNER_START_HERE.md](OWNER_START_HERE.md)** — plain-language steps for using Cursor (share with business owners).
+- **[AGENTS.md](AGENTS.md)** — instructions for the **AI agent** to onboard, supervise, and avoid breaking the app while the owner drives product decisions.
+
 [![Version](https://img.shields.io/badge/version-0.9.0-blue.svg)](https://github.com/darskkaa/sneakerbot)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-lightgrey.svg)](https://github.com/darskkaa/sneakerbot)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/darskkaa/sneakerbot/badge)](https://securityscorecards.dev/viewer?uri=github.com/darskkaa/sneakerbot)
