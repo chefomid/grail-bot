@@ -23,6 +23,9 @@ Thumbs.db
 .vscode/
 .idea/
 
+# TypeScript incremental
+*.tsbuildinfo
+
 # Misc
 *.local
 *.sublime-workspace
