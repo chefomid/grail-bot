@@ -17,6 +17,8 @@ jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-latest
+    # Private repos without GitHub Advanced Security cannot upload SARIF; keep informational.
+    continue-on-error: true
 
     strategy:
       fail-fast: false
